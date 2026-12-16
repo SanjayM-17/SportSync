@@ -1,16 +1,23 @@
-
-# Environment secrets
+# Local secrets
 .env
 .env.*
+!.env.example
+backend/.env
+frontend/.env
 
-# Python virtual environment
+# Python
 venv/
 .venv/
-
-# Python cache
 __pycache__/
-*.pyc
-*.pyo
-
-# Test cache
+*.py[cod]
 .pytest_cache/
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

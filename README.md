@@ -1,356 +1,158 @@
-# SportSync – Smart Campus Sports Resource Allocation, Scheduling and Recommendation System
+# SportSync — Smart Campus Sports Resource Allocation
 
-## 1. Project Overview
+SportSync is a role-based college sports facility booking application built with React, FastAPI and MySQL. It supports facility discovery, scheduling, equipment selection, recommendations, booking review and resource administration.
 
-SportSync is a smart campus sports resource allocation and booking system designed to simplify the reservation of sports facilities and equipment within a college campus.
+## Roles and permissions
 
-The system helps students and other authorised users find suitable sports facilities, check availability, detect booking conflicts and receive alternative recommendations.
+- **Student / Sports Club or Team:** register and sign in, find facilities by sport and capacity, submit booking requests, view booking history and cancel eligible future requests.
+- **Faculty / Coach / PE Staff:** view pending booking requests, approve or reject requests, and view campus booking history.
+- **Sports / Resource Administrator:** manage the sports catalogue, facilities, timeslots, equipment stock, user account status, Faculty registrations, bookings and CSV reports.
 
-It aims to reduce manual booking effort, prevent overlapping confirmed bookings and maintain consistent booking and equipment records.
+## Facility-to-sport rule
 
-## 2. Problem Statement
+A facility supports **exactly one sport**. For example, Badminton Court 1 supports Badminton only; Basketball Court 1 supports Basketball only. Administrators select one sport when creating or editing a facility. Students see only facilities whose `sport_type` matches the selected sport.
 
-Traditional campus sports booking processes often involve manual searching and checking of facilities, time slots and equipment. This can result in:
+## Booking and resource policy
 
-- Repeated searching for available facilities.
-- Difficulty identifying suitable alternatives.
-- Facility and equipment availability conflicts.
-- Risk of duplicate or overlapping bookings.
-- Inconsistent booking records.
+1. Students submit a booking request; its status is **Pending**.
+2. Pending requests do not reserve a facility, timeslot or equipment stock. Multiple users may request the same facility/time.
+3. Faculty approval revalidates the facility, exact timeslot, sport compatibility, capacity and equipment stock.
+4. If all checks pass, the booking changes to **Confirmed** and equipment stock is deducted within the same database transaction.
+5. If another booking already occupies the facility/time or equipment stock is insufficient, approval fails and the request remains Pending. No stock is deducted.
+6. Rejection changes the request to **Rejected** and does not change inventory.
+7. Cancelling a future Pending request changes only its status. Cancelling a future Confirmed booking releases the facility/time and restores its equipment quantity.
 
-SportSync addresses these problems through progressive filtering, conflict detection, alternative recommendations and controlled booking confirmation.
-
-## 3. Project Objectives
-
-- Provide a structured sports resource booking process.
-- Filter facilities based on sport compatibility and participant capacity.
-- Check facility, time-slot and equipment availability.
-- Detect booking conflicts.
-- Recommend suitable alternative resources.
-- Maintain consistent booking and equipment records.
-- Control concurrent booking confirmation requests.
-
-## 4. System Workflow
-
-The booking process follows these steps:
-
-1. Select Sport.
-2. Enter Number of Participants.
-3. Select Facility.
-4. Select Available Time Slot.
-5. Select Equipment.
-6. Enter Equipment Quantity.
-7. Review Booking Details.
-8. Verify Availability.
-9. Confirm Booking.
-
-Only available options are presented during the selection process. Final availability is checked again during booking confirmation.
-
-## 5. Engine Architecture
-
-SportSync is organised into four major engines.
-
-### Engine 1 – Progressive Filtering, Conflict Detection and Alternative Recommendation (DSA)
-
-**Responsibility:** Sanjay M
-
-- Filters facilities based on sport compatibility.
-- Checks participant capacity.
-- Evaluates time-slot availability.
-- Checks equipment compatibility and quantity.
-- Detects resource and booking conflicts.
-- Generates alternative facility and equipment recommendations.
-
-**Main files:**
-- `app/engines/filtering_engine.py`
-- `app/engines/dsa_engine.py`
-- `app/engines/conflict_engine.py`
-- `app/engines/recommendation_engine.py`
-
-### Engine 2 – Booking Transaction and Data Consistency (DBMS)
-
-**Responsibility:** Vinayak W
-
-- Manages booking confirmation.
-- Maintains persistent booking records.
-- Revalidates resource availability before confirmation.
-- Uses database transactions.
-- Maintains equipment quantity consistency.
-- Prevents duplicate requests using unique request IDs.
-
-**Main files:**
-- `app/services/booking_service.py`
-- `app/services/booking_confirmation.py`
-- `app/database/connection.py`
-
-### Engine 3 – Concurrency Control (OS)
-
-**Responsibility:** Vrushabh B
-
-- Controls concurrent booking operations.
-- Uses resource locks to coordinate access.
-- Acquires resource locks in sorted order.
-- Uses database-level locking during confirmation.
-- Helps prevent conflicting simultaneous confirmations.
-
-**Main file:**
-- `app/engines/os_engine.py`
-
-### Engine 4 – Guided Selection and Access Control (Web)
-
-**Responsibility:** Prajwal P
-
-- Provides API endpoints for the guided booking process.
-- Handles requests for sports, facilities, time slots and equipment.
-- Provides recommendation and confirmation endpoints.
-- Supports the application access workflow.
-
-**Main files:**
-- `app/main.py`
-- `app/routers/booking.py`
-- `app/schemas/booking.py`
-
-## 6. Technology Stack
-
-| Component | Technology |
-|---|---|
-| Programming Language | Python |
-| Backend Framework | FastAPI |
-| Database | MySQL 8 |
-| ORM | SQLAlchemy |
-| Database Driver | PyMySQL |
-| API Documentation | Swagger UI |
-| Testing | Python testing utilities |
-| Version Control | Git and GitHub |
-
-## 7. Project Structure
+## Project structure
 
 ```text
 SportSync/
-│
-├── app/
-│   ├── main.py
-│   │
-│   ├── database/
-│   │   ├── connection.py
-│   │   ├── check_data.py
-│   │   └── test_connection.py
-│   │
-│   ├── engines/
-│   │   ├── conflict_engine.py
-│   │   ├── dsa_engine.py
-│   │   ├── filtering_engine.py
-│   │   ├── os_engine.py
-│   │   └── recommendation_engine.py
-│   │
-│   ├── routers/
-│   │   └── booking.py
-│   │
-│   ├── schemas/
-│   │   └── booking.py
-│   │
-│   └── services/
-│       ├── booking_confirmation.py
-│       └── booking_service.py
-│
-├── tests/
-│
-├── evidence/
-│   ├── screenshots/
-│   ├── test-results/
-│   ├── api-outputs/
-│   └── logs/
-│
+├── backend/
+│   ├── app/
+│   │   ├── database/
+│   │   ├── engines/
+│   │   ├── routers/
+│   │   ├── schemas/
+│   │   ├── security/
+│   │   └── services/
+│   ├── migrations/
+│   └── .env.example
+├── frontend/
+│   ├── src/
+│   │   └── pages/
+│   └── .env.example
+├── create_admin.py
 ├── requirements.txt
-├── .env
+├── test_concurrent_booking.py
 └── README.md
 ```
 
-## 8. Installation and Setup
+## Setup (Windows PowerShell)
 
-### Prerequisites
+### 1. Prerequisites
 
-Install the following:
+- Python 3.11 or newer (Python 3.12 is recommended)
+- Node.js 20 or newer and npm
+- MySQL 8.x
 
-- Python 3.14.7
-- MySQL Server 8.0
-- Git
-- Visual Studio Code or another Python IDE
+### 2. Create the MySQL database
 
-### Step 1 – Clone the Repository
+Create the database used in your connection string, for example:
 
-```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+```sql
+CREATE DATABASE sportsync_v2 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-Navigate into the project directory:
+The application expects the core tables `users`, `facilities`, `timeslots`, `equipment` and `bookings` to exist. Use the schema already supplied by your course/project database.
 
-```bash
-cd SportSync
-```
+### 3. Configure the backend
 
-### Step 2 – Create a Virtual Environment
-
-```bash
+```powershell
 python -m venv venv
-```
-
-Activate it on Windows:
-
-```bash
-venv\Scripts\activate
-```
-
-### Step 3 – Install Dependencies
-
-```bash
+.\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+Copy-Item backend\.env.example backend\.env
 ```
 
-### Step 4 – Configure MySQL
+Edit `backend/.env` and set `DATABASE_URL` and a long random `JWT_SECRET_KEY`. Do not commit `.env`.
 
-Start the MySQL service and create the project database.
+### 4. Apply the SportSync catalogue migration
 
-Configure the database connection details in the `.env` file according to the settings expected by `app/database/connection.py`.
-
-Example configuration:
-
-```env
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=your_mysql_username
-DB_PASSWORD=your_mysql_password
-DB_NAME=sportsync
+```powershell
+python backend\migrations\002_sports_catalogue_and_pending_policy.py
 ```
 
-Do not upload your actual `.env` file or database credentials to GitHub.
+This creates the `sports` catalogue and imports sport names already present in facilities/equipment.
 
-### Step 5 – Run the Backend
+**Existing database inventory note:** the earlier version deducted equipment when a request became Pending. If your current database contains such legacy Pending requests, inspect the following query first:
 
-From the project root directory:
-
-```bash
-uvicorn app.main:app --reload
+```sql
+SELECT equipment_id, SUM(equipment_quantity) AS pending_quantity
+FROM bookings
+WHERE booking_status='Pending' AND equipment_id IS NOT NULL
+GROUP BY equipment_id;
 ```
 
-The backend server will run at:
+Only if those quantities were previously deducted from `available_quantity`, run the one-time repair:
 
-```text
-http://127.0.0.1:8000
+```powershell
+python backend\migrations\002_sports_catalogue_and_pending_policy.py --restore-pending-stock
 ```
 
-## 9. API Endpoints
+The repair records its execution and will not run twice. Do not use this flag if Pending requests were never deducted from stock.
 
-The following endpoints support the guided booking workflow.
+### 5. Create the first Administrator account
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/bookings/sports` | Retrieve available sports |
-| POST | `/bookings/facilities` | Retrieve suitable facilities |
-| POST | `/bookings/timeslots` | Retrieve available time slots |
-| POST | `/bookings/equipment` | Retrieve suitable equipment |
-| POST | `/bookings/recommend` | Generate alternative recommendations |
-| POST | `/bookings/confirm` | Confirm a booking |
+After the database and environment are configured, run:
 
-### Swagger API Documentation
+```powershell
+python create_admin.py
+```
 
-Open the following URL after starting the backend:
+Enter the administrator details and password when prompted. The password is hashed before it is stored.
 
-http://127.0.0.1:8000/docs
+### 6. Start the backend
 
-Swagger UI can be used to inspect and test the API endpoints.
+From the project root (with the virtual environment activated):
 
-## 10. Booking Conflict Handling
+```powershell
+uvicorn backend.app.main:app --reload
+```
 
-SportSync checks for conflicts before confirming a booking.
+API documentation: `http://127.0.0.1:8000/docs`
 
-The main conflict categories are:
+### 7. Start the frontend
 
-- **Capacity Conflict:** The number of participants exceeds the facility capacity.
-- **Facility/Resource Conflict:** A facility or resource is unavailable.
-- **Equipment Conflict:** Requested equipment quantity exceeds available stock.
+Open a second PowerShell terminal:
 
-Confirmed bookings are checked for overlapping time intervals across the campus.
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
 
-The booking confirmation process performs a final availability check before saving the booking.
+Open `http://localhost:5173`. Ensure `VITE_USE_MOCK=false` so the frontend uses FastAPI.
 
-## 11. Database and Concurrency Management
+## Main API groups
 
-The project uses MySQL with InnoDB transactions.
+- Authentication: `/auth/*`
+- Student selection: `POST /facilities`, `POST /slots`, `POST /equipment`
+- Booking: `/bookings/*`
+- Faculty review: `GET /bookings/pending`, `POST /bookings/{booking_id}/review`
+- Resource management: `/resources/facilities`, `/resources/slots`, `/resources/equipment`
+- Administrator: `/admin/overview`, `/admin/sports`, `/admin/faculty/pending`, `/admin/users`
 
-The booking confirmation implementation uses:
+## Concurrency and correctness
 
-- READ COMMITTED transaction isolation.
-- Pessimistic locking through `SELECT ... FOR UPDATE`.
-- A campus-wide booking-control row and relevant resource records.
-- Unique request IDs for duplicate-request protection.
-- Transaction commit and rollback operations.
+The approval path locks the booking, facility, timeslot and selected equipment rows. It rechecks the booking overlap against Confirmed records and deducts stock only after all validation succeeds. The database transaction commits the status change and inventory deduction together. Pending requests are deliberately excluded from facility conflict queries.
 
-The OS engine also uses process-level resource locks to coordinate operations within the running application process.
+## Security and configuration
 
-## 12. Testing and Validation
+- JWT bearer authentication is used for protected endpoints.
+- Password hashing and role checks are handled by the existing authentication service.
+- Keep credentials in local `.env` files only.
+- The archive intentionally excludes virtual environments, `node_modules`, build output, Git metadata and secret-bearing `.env` files.
 
-The following component test results have been obtained:
+## Concurrent request check
 
-| Component | Test Cases Passed |
-|---|---:|
-| DSA Filtering | 5/5 |
-| Recommendation Engine | 3/3 |
-| Conflict Detection | 4/4 |
-| Pydantic Validation | 6/6 |
-| Booking Confirmation | 7/7 |
-
-Additional validation performed:
-
-- Successful booking confirmation.
-- Duplicate request handling.
-- Rejection of overlapping booking requests.
-- Equipment quantity validation.
-- Database record verification.
-- API endpoint testing.
-
-Detailed test outputs and screenshots should be maintained in the `evidence/` directory.
-
-**Note:** Large-scale load testing and the performance benchmark involving 500 resources and 10,000 bookings are pending. They should not be considered completed until the tests have been executed.
-
-## 13. Current Implementation Status
-
-| Area | Status |
-|---|---|
-| Progressive Filtering | Implemented |
-| Conflict Detection | Implemented |
-| Alternative Recommendation | Implemented |
-| Booking Confirmation | Implemented |
-| Database Transaction Handling | Implemented |
-| Duplicate Request Protection | Implemented |
-| Resource Locking | Implemented |
-| API Integration | Implemented |
-| Large-Scale Load Testing | Pending |
-| Performance Benchmarking | Pending |
-| Multi-Worker Concurrency Validation | Pending |
-
-## 14. Future Enhancements
-
-- Perform large-scale concurrent booking tests.
-- Benchmark filtering performance with larger datasets.
-- Improve fine-grained resource locking to reduce contention.
-- Add comprehensive API integration tests.
-- Improve monitoring and error logging.
-- Complete performance validation against the defined non-functional requirements.
-
-## 15. Team Members
-
-| Name | Engine Responsibility |
-|---|---|
-| Sanjay M | E1 – DSA |
-| Vinayak W | E2 – DBMS |
-| Vrushabh B | E3 – OS |
-| Prajwal P | E4 – Web |
-
-**Project:** SportSync – Smart Campus Sports Resource Allocation, Scheduling and Recommendation System
-
-**Institution:** KLE Technological University  
-**Department:** School of Computer Science and Engineering
-
----
-
+`test_concurrent_booking.py` sends two requests for the same facility/time. Under the current policy, both may be created as Pending; when Faculty approves them, only one overlapping request can become Confirmed. Supply a valid access token and test record IDs before running it.
