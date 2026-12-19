@@ -11,7 +11,7 @@ def cancel_booking(db, booking_id, current_user):
     """
     Cancel a future Pending or Confirmed booking.
 
-    - Students and Teams can cancel only their own bookings.
+    - Students and Coaches can cancel only their own bookings.
     - Equipment is restored only when cancelling a Confirmed booking.
     - Pending requests do not reserve equipment.
     - The booking history is retained.
@@ -25,19 +25,13 @@ def cancel_booking(db, booking_id, current_user):
             current_user["user_role"]
         ).strip().lower()
 
-        allowed_roles = (
-            "student",
-            "team",
-            "sports club / team",
-            "sports club",
-        )
+        allowed_roles = ("student", "coach")
 
         if user_role not in allowed_roles:
             return {
                 "success": False,
                 "message": (
-                    "Only Students and Sports Club / Team users "
-                    "can cancel their own bookings."
+                    "Only Students and Coaches can cancel their own bookings."
                 )
             }
 
