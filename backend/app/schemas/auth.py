@@ -29,10 +29,6 @@ class RegisterRequest(BaseModel):
 
     user_role: str = Field(min_length=1)
 
-    # Team registration fields
-    club_name: str | None = None
-    sport_type: str | None = None
-
     # Faculty registration fields
     staff_id: str | None = None
     designation: str | None = None
@@ -93,14 +89,7 @@ class RegisterRequest(BaseModel):
     @model_validator(mode="after")
     def validate_user_role(self):
 
-        allowed_roles = {
-            "Student",
-            "Team",
-            "Faculty",
-            "Coach",
-            "Coach / PE Staff",
-            "Sports Club / Team"
-        }
+        allowed_roles = {"Student", "Faculty", "Coach"}
 
         allowed_normalized = {
             role.lower() for role in allowed_roles
@@ -143,10 +132,6 @@ class UserResponse(BaseModel):
 
     college_name: str | None = None
     mobile_number: str | None = None
-
-    # Team details
-    club_name: str | None = None
-    sport_type: str | None = None
 
     # Faculty details
     staff_id: str | None = None
