@@ -52,11 +52,7 @@ def normalize_role(role):
 
 
 def is_faculty(role):
-    return normalize_role(role) in (
-        "faculty",
-        "coach",
-        "coach / pe staff"
-    )
+    return normalize_role(role) == "faculty"
 
 
 def is_administrator(role):
@@ -274,7 +270,7 @@ def get_booking_history(
         user_role = normalize_role(current_user["user_role"])
 
         # Administrator and Faculty can monitor all bookings.
-        # Students and Teams can see only their own bookings.
+        # Students and Coaches can see only their own bookings.
 
         if is_administrator(user_role) or is_faculty(user_role):
 
