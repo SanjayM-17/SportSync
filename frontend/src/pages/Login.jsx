@@ -49,7 +49,8 @@ const SEMESTERS_BY_YEAR = {
 
 const LOGIN_TABS = [
   { label: 'Student', value: ROLES.student },
-  { label: 'Faculty', value: ROLES.coach },
+  { label: 'Faculty', value: ROLES.faculty },
+  { label: 'Coach', value: ROLES.coach },
   { label: 'Administrator', value: ROLES.administrator },
 ]
 
@@ -75,8 +76,6 @@ const initialRegistration = {
 
   user_role: ROLES.student,
 
-  club_name: '',
-  sport_type: '',
 
   staff_id: '',
   designation: '',
@@ -318,14 +317,7 @@ export default function Login() {
       }
 
 
-      // Student tab accepts Student and Team accounts.
-
-      const validRole =
-        actualRole === role ||
-        (
-          role === ROLES.student &&
-          actualRole === ROLES.team
-        )
+      const validRole = actualRole === role
 
 
       if (!validRole) {
@@ -483,21 +475,6 @@ export default function Login() {
     }
 
 
-    // Validate Team details.
-
-    if (
-      registration.user_role === ROLES.team &&
-      (
-        !registration.club_name.trim() ||
-        !registration.sport_type
-      )
-    ) {
-      setError(
-        'Enter your club or team name and sport.'
-      )
-      return
-    }
-
 
     // Validate Faculty details.
 
@@ -540,13 +517,7 @@ export default function Login() {
       setUserId(registration.user_id.trim())
 
 
-      // Team users use the Student login tab.
-
-      setRole(
-        registration.user_role === ROLES.team
-          ? ROLES.student
-          : registration.user_role
-      )
+      setRole(registration.user_role)
 
 
       setPassword('')
@@ -754,7 +725,7 @@ export default function Login() {
                 <UserRound size={20} className="mb-3 text-[#ffe17b]" />
 
                 <p className="font-bold">
-                  For every team
+                  For every student
                 </p>
 
                 <p className="mt-1 text-xs text-white/70">
@@ -981,7 +952,7 @@ export default function Login() {
                   />
 
 
-                  {/* THREE ROLE TABS */}
+                  {/* FOUR ROLE TABS */}
 
                   <div>
 
@@ -991,7 +962,7 @@ export default function Login() {
 
 
                     <div
-                      className="grid grid-cols-3 gap-1 rounded-xl bg-[#f1f5fb] p-1.5"
+                      className="grid grid-cols-4 gap-1 rounded-xl bg-[#f1f5fb] p-1.5"
                       role="tablist"
                       aria-label="Login role"
                     >
@@ -1387,58 +1358,6 @@ export default function Login() {
                       ))}
 
                     </select>
-
-
-                    {/* TEAM DETAILS */}
-
-                    {registration.user_role === ROLES.team && (
-
-                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-
-                        <Field
-                          label="Club / team name"
-                          id="club_name"
-                          value={registration.club_name}
-                          onChange={updateRegistration('club_name')}
-                          placeholder="Team name"
-                        />
-
-
-                        <div>
-
-                          <label htmlFor="sport_type" className={labelClass}>
-                            Sport type
-                          </label>
-
-
-                          <select
-                            id="sport_type"
-                            value={registration.sport_type}
-                            onChange={updateRegistration('sport_type')}
-                            className={inputClass}
-                            required
-                          >
-
-                            <option value="">
-                              Choose a sport
-                            </option>
-
-
-                            {SPORTS.map((sport) => (
-
-                              <option key={sport} value={sport}>
-                                {sport}
-                              </option>
-
-                            ))}
-
-                          </select>
-
-                        </div>
-
-                      </div>
-
-                    )}
 
 
                     {/* FACULTY DETAILS */}
