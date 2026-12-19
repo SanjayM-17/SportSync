@@ -38,7 +38,7 @@ export default function HistoryPage() {
   const [cancellingId, setCancellingId] = useState(null)
 
   const role = normalizeRole(user?.user_role)
-  const coord = [ROLES.administrator, ROLES.coach].includes(role)
+  const coord = [ROLES.administrator, ROLES.faculty].includes(role)
 
   // Load booking history.
   const loadHistory = async () => {
