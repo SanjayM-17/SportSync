@@ -25,21 +25,13 @@ def normalize_db_role(role):
     if normalized == "student":
         return "Student"
 
-    if normalized in {
-        "team",
-        "club",
-        "sports club / team",
-        "sports club/team"
-    }:
-        return "Team"
+    if normalized == "team":
+        raise ValueError("Team is no longer a supported authentication role.")
 
-    if normalized in {
-        "faculty",
-        "coach",
-        "pe staff",
-        "coach / pe staff",
-        "coach/pe staff"
-    }:
+    if normalized in {"coach", "pe staff", "coach / pe staff", "coach/pe staff"}:
+        return "Coach"
+
+    if normalized == "faculty":
         return "Faculty"
 
     if normalized in {
@@ -142,25 +134,13 @@ def register_user(db, data):
             "Administrator accounts cannot be created through public registration."
         )
 
-    # --------------------------------------
-    # TEAM VALIDATION
-    # --------------------------------------
-
-    if requested_role == "Team":
-
-        if (
-            not data.get("club_name")
-            or not data.get("sport_type")
-        ):
-            raise ValueError(
-                "Club name and sport type are required."
-            )
+    # Club/team is not an authentication role.
 
     # --------------------------------------
     # FACULTY VALIDATION
     # --------------------------------------
 
-    if requested_role == "Faculty":
+    if requested_role in ("Faculty", "Coach"):
 
         if (
             not data.get("staff_id")
@@ -260,9 +240,6 @@ def register_user(db, data):
         "mobile_number": data.get("mobile_number"),
         "college_name": data.get("college_name"),
 
-        "club_name": data.get("club_name"),
-        "sport_type": data.get("sport_type"),
-
         "staff_id": data.get("staff_id"),
         "designation": data.get("designation"),
 
@@ -305,8 +282,6 @@ def register_user(db, data):
                         college_name = :college_name,
                         academic_year = :academic_year,
                         semester = :semester,
-                        club_name = :club_name,
-                        sport_type = :sport_type,
                         staff_id = :staff_id,
                         designation = :designation,
                         account_status = :account_status,
@@ -338,8 +313,6 @@ def register_user(db, data):
                         college_name,
                         academic_year,
                         semester,
-                        club_name,
-                        sport_type,
                         staff_id,
                         designation,
                         account_status,
@@ -359,8 +332,6 @@ def register_user(db, data):
                         :college_name,
                         :academic_year,
                         :semester,
-                        :club_name,
-                        :sport_type,
                         :staff_id,
                         :designation,
                         :account_status,
@@ -453,19 +424,7 @@ def authenticate_user(
         user.get("user_role")
     )
 
-    # Student login also permits Team accounts.
-    if requested_role == "Student":
-
-        allowed_roles = [
-            "Student",
-            "Team"
-        ]
-
-    else:
-
-        allowed_roles = [
-            requested_role
-        ]
+    allowed_roles = [requested_role]
 
     if actual_role not in allowed_roles:
         raise ValueError(
