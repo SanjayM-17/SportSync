@@ -169,11 +169,7 @@ def review_booking(
                     SELECT user_id
                     FROM users
                     WHERE user_id = :user_id
-                      AND LOWER(TRIM(user_role)) IN (
-                          'faculty',
-                          'coach',
-                          'coach / pe staff'
-                      )
+                      AND LOWER(TRIM(user_role)) = 'faculty'
                       AND account_status = 'Active'
                 """),
                 {
