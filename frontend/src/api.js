@@ -295,7 +295,7 @@ const MOCK = {
 
     const roleAllowed =
       selectedRole === ROLES.student
-        ? [ROLES.student, ROLES.team].includes(actualRole)
+        ? actualRole === ROLES.student
         : selectedRole === actualRole
 
     if (!roleAllowed) {
