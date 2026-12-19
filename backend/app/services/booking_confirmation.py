@@ -229,7 +229,7 @@ def confirm_booking(db, request):
 
             user = db.execute(
                 text("""
-                    SELECT user_id
+                    SELECT user_id, user_role
                     FROM users
                     WHERE user_id = :user_id
                       AND account_status = 'Active'
@@ -246,6 +246,15 @@ def confirm_booking(db, request):
                     "success": False,
                     "message": "Active user does not exist."
                 }
+
+            user_role = str(user["user_role"]).strip().lower()
+            if user_role not in ("student", "coach"):
+                db.rollback()
+                return {
+                    "success": False,
+                    "message": "Only Student and Coach accounts can create bookings."
+                }
+            immediate_confirm = user_role == "coach"
 
             # ==================================
             # STEP 5: LOCK FACILITY
@@ -461,13 +470,34 @@ def confirm_booking(db, request):
             booking_id = str(uuid4())
 
             # ==================================
-            # STEP 11: DO NOT RESERVE RESOURCES YET
+            # STEP 11: COACH BOOKINGS RESERVE STOCK IMMEDIATELY
             # ==================================
-            # Pending requests are non-binding. Equipment stock and
-            # facility availability are revalidated during approval.
+            # This update is in the same DB transaction as the booking insert.
+            if immediate_confirm and equipment_id and equipment_quantity > 0:
+                changed = db.execute(
+                    text("""
+                        UPDATE equipment
+                        SET available_quantity = available_quantity - :quantity
+                        WHERE equipment_id = :equipment_id
+                          AND available_quantity >= :quantity
+                          AND equipment_status = 'Active'
+                    """),
+                    {
+                        "quantity": equipment_quantity,
+                        "equipment_id": equipment_id
+                    }
+                )
+                if changed.rowcount != 1:
+                    db.rollback()
+                    return {
+                        "success": False,
+                        "message": "Equipment stock changed. Please refresh and try again."
+                    }
+
+            booking_status = "Confirmed" if immediate_confirm else "Pending"
 
             # ==================================
-            # STEP 12: INSERT PENDING BOOKING
+            # STEP 12: INSERT BOOKING
             # ==================================
 
             db.execute(
@@ -502,7 +532,7 @@ def confirm_booking(db, request):
                         :equipment_id,
                         :equipment_required,
                         :equipment_quantity,
-                        'Pending'
+                        :booking_status
                     )
                 """),
                 {
@@ -520,12 +550,13 @@ def confirm_booking(db, request):
                     "equipment_required": (
                         "Yes" if equipment_id else "No"
                     ),
-                    "equipment_quantity": equipment_quantity
+                    "equipment_quantity": equipment_quantity,
+                    "booking_status": booking_status
                 }
             )
 
             # ==================================
-            # STEP 13: COMMIT PENDING REQUEST
+            # STEP 13: COMMIT BOOKING
             # ==================================
 
             db.commit()
@@ -533,9 +564,11 @@ def confirm_booking(db, request):
             return {
                 "success": True,
                 "message": (
-                    "Booking request submitted successfully. "
-                    "Waiting for Faculty approval."
-                ),
+                    (
+                        "Coach booking confirmed successfully."
+                        if immediate_confirm
+                        else "Booking request submitted successfully. Waiting for Faculty approval."
+                    ),
                 "booking_id": booking_id,
                 "request_id": request_id,
                 "facility": facility["facility_name"],
@@ -545,7 +578,7 @@ def confirm_booking(db, request):
                 "equipment_required": (
                     "Yes" if equipment else "No"
                 ),
-                "booking_status": "Pending"
+                "booking_status": booking_status
             }
 
     except IntegrityError:
