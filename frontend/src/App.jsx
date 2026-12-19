@@ -18,7 +18,7 @@ function Layout() {
   if (!user) return <Navigate to="/login" replace/>
   const role = normalizeRole(user.user_role)
   const isAdmin = role === ROLES.administrator
-  const isFaculty = role === ROLES.coach
+  const isFaculty = role === ROLES.faculty
   const items = isAdmin
     ? [['/admin', Shield, 'Administration'], ['/history', History, 'All bookings']]
     : isFaculty
@@ -75,7 +75,7 @@ function DashboardRoute() {
   const { user } = useAuth()
   const role = normalizeRole(user?.user_role)
   if (role === ROLES.administrator) return <Navigate to="/admin" replace/>
-  if (role === ROLES.coach) return <Navigate to="/faculty" replace/>
+  if (role === ROLES.coach) return <Navigate to="/coach" replace/>
   return <Dashboard/>
 }
 function CoordOnly({ children }) {
@@ -88,10 +88,11 @@ export default function App() {
     <Route element={<Layout/>}>
       <Route path="/home" element={<DashboardRoute/>}/>
       <Route path="/dashboard" element={<Navigate to="/home" replace/>}/>
-      <Route path="/book" element={<RoleAccess roles={[ROLES.student, ROLES.team]}><Booking/></RoleAccess>}/>
+      <Route path="/book" element={<RoleAccess roles={[ROLES.student, ROLES.coach]}><Booking/></RoleAccess>}/>
       <Route path="/history" element={<HistoryPage/>}/>
       <Route path="/admin" element={<CoordOnly><Admin/></CoordOnly>}/>
-      <Route path="/faculty" element={<RoleAccess roles={[ROLES.coach]}><Faculty/></RoleAccess>}/>
+      <Route path="/faculty" element={<RoleAccess roles={[ROLES.faculty]}><Faculty/></RoleAccess>}/>
+      <Route path="/coach" element={<RoleAccess roles={[ROLES.coach]}><Dashboard/></RoleAccess>}/>
     </Route>
     <Route path="*" element={<Navigate to="/login" replace/>}/>
   </Routes>)
