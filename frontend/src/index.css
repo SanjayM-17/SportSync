@@ -1,9 +1,48 @@
-@tailwind base;@tailwind components;@tailwind utilities;
-body{@apply bg-chalk text-ink font-sans}
-*{box-sizing:border-box}
-h1,h2,h3{@apply font-display}
-.btn{@apply inline-flex items-center justify-center gap-2 rounded-md bg-court px-4 py-2.5 font-semibold text-white hover:bg-ink disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-court}
-.btn-ghost{@apply bg-white text-ink border border-ink/15 hover:bg-ink/5}
-.card{@apply rounded-lg border border-ink/10 bg-white p-5}
-.input{@apply w-full rounded-md border border-ink/20 bg-white px-3 py-2.5 focus:outline-2 focus:outline-court}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --sportsync-ink: #17243a;
+  --sportsync-court: #176b55;
+  --sportsync-canvas: #f4f7f6;
+}
+
+* { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; }
+body {
+  @apply bg-chalk text-ink font-sans;
+  margin: 0;
+  min-height: 100vh;
+  background: var(--sportsync-canvas);
+}
+h1, h2, h3, h4 { @apply font-display; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-court px-4 py-2.5 font-semibold text-white transition-all duration-200 hover:bg-ink disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-court;
+}
+.btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-ink/10 bg-white px-4 py-2.5 font-semibold text-ink transition-colors hover:bg-ink/5;
+}
+.card {
+  @apply rounded-2xl border border-ink/8 bg-white p-5 shadow-sm shadow-slate-900/[0.03];
+}
+.input {
+  @apply w-full rounded-xl border border-ink/15 bg-white px-3.5 py-3 text-sm text-ink outline-none transition focus:border-court focus:ring-4 focus:ring-court/10;
+}
+::selection { background: #cde9df; color: #123b30; }
+:focus-visible { scroll-margin: 6rem; }
+@media (max-width: 640px) {
+  body { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
