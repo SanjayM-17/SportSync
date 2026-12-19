@@ -114,7 +114,7 @@ def add_facility(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
 ):
-    require_administrator(current_user)
+    require_resource_manager(current_user)
 
     return execute_service(
         create_facility,
@@ -130,7 +130,7 @@ def edit_facility(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
 ):
-    require_administrator(current_user)
+    require_resource_manager(current_user)
 
     return execute_service(
         update_facility,
@@ -146,7 +146,7 @@ def remove_facility(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
 ):
-    require_administrator(current_user)
+    require_resource_manager(current_user)
 
     return execute_service(
         delete_facility,
@@ -266,7 +266,7 @@ def list_facilities(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
 ):
-    require_administrator(current_user)
+    require_resource_manager(current_user)
     rows = db.execute(text("""
         SELECT facility_id, facility_name, facility_type, sport_type,
                capacity, location, availability, facility_status
