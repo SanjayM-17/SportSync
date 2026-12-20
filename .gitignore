@@ -1,16 +1,25 @@
-
-# Environment secrets
 .env
 .env.*
+!.env.example
+!**/.env.example
 
-# Python virtual environment
 venv/
 .venv/
+**/venv/
+**/.venv/
 
-# Python cache
 __pycache__/
+**/__pycache__/
 *.pyc
 *.pyo
 
-# Test cache
 .pytest_cache/
+node_modules/
+**/node_modules/
+
+dist/
+build/
+.vite/
+
+*.zip
+*.log
